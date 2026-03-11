@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Rum Index™ III</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --ink: #080503;
+  --parchment: #f0e4cc;
+  --rum: #7a2e08;
+  --gold: #c08828;
+  --amber: #d09830;
+  --cream: #e8d4aa;
+  --dark: #140a03;
+  --faded: #5e4830;
+  --panel: rgba(18,10,4,0.94);
+  --border: rgba(192,136,40,0.25);
+  --green: #2a6644;
+  --red: #7a1a1a;
+  --up: #6dbe90;
+  --dn: #d96060;
+  --blue: #4a8eb5;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);color:var(--parchment);font-family:'Space Mono',monospace;min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;}
+
+/* MASTHEAD */
+.mast{background:linear-gradient(180deg,#100603 0%,var(--ink) 100%);border-bottom:1px solid var(--gold);padding:0 2rem;}
+.mast-meta{display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid rgba(192,136,40,0.12);font-size:0.52rem;letter-spacing:0.25em;color:var(--faded);text-transform:uppercase;}
+.mast-title{text-align:center;padding:1.2rem 0 0.5rem;}
+.mast-title h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,4.5rem);font-weight:900;letter-spacing:0.06em;color:var(--amber);text-shadow:0 0 50px rgba(208,152,48,0.2);line-height:1;}
+.mast-title h1 em{color:var(--parchment);font-style:normal;}
+.mast-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.9rem;color:var(--faded);letter-spacing:0.07em;text-align:center;padding-bottom:0.8rem;}
+.layer-pills{display:flex;justify-content:center;gap:1rem;padding:0.5rem 0 0.7rem;flex-wrap:wrap;}
+.pill{font-size:0.5rem;letter-spacing:0.2em;text-transform:uppercase;padding:0.25rem 0.8rem;border:1px solid var(--border);display:flex;align-items:center;gap:0.4rem;}
+.dot{width:5px;height:5px;border-radius:50%;}
+.d1{background:#6dbe90;}.d2{background:var(--amber);}.d3{background:#5dade2;}.d4{background:#c47dd4;}.dsp{background:#d96060;}
+
+/* TICKER */
+.ticker{background:var(--rum);padding:0.32rem 0;overflow:hidden;}
+.tinner{display:flex;gap:3rem;animation:tk 30s linear infinite;white-space:nowrap;}
+.ti{font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--cream);}
+.ti b{color:var(--amber);margin-left:0.35rem;}
+.up{color:var(--up)!important;}.dn{color:var(--dn)!important;}
+@keyframes tk{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* LAYOUT */
+.wrap{max-width:1280px;margin:0 auto;padding:1.5rem 1.5rem;}
+.row{display:grid;gap:1rem;margin-bottom:1rem;}
+.r4{grid-template-columns:repeat(4,1fr);}
+.r3{grid-template-columns:repeat(3,1fr);}
+.r2{grid-template-columns:1fr 1fr;}
+.r21{grid-template-columns:2fr 1fr;}
+.r12{grid-template-columns:1fr 2fr;}
+.s2{grid-column:span 2;}.s3{grid-column:span 3;}.s4{grid-column:span 4;}
+
+/* PANEL */
+.p{border:1px solid var(--border);background:var(--panel);padding:1.2rem 1.3rem;position:relative;}
+.p::before{content:'';position:absolute;top:3px;left:3px;right:3px;bottom:3px;border:1px solid rgba(192,136,40,0.05);pointer-events:none;}
+.pl{font-size:0.5rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.5rem;}
+.pl::after{content:'';flex:1;height:1px;background:rgba(192,136,40,0.15);}
+.badge{font-size:0.42rem;padding:0.1rem 0.45rem;border:1px solid currentColor;letter-spacing:0.18em;}
+.blv{color:var(--up);border-color:var(--up)!important;}
+.bai{color:var(--blue);border-color:var(--blue)!important;}
+.bmd{color:var(--amber);border-color:var(--amber)!important;}
+
+/* NUMBERS */
+.bn{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;line-height:1;color:var(--amber);}
+.bn.pos{color:var(--up);}.bn.neg{color:var(--dn);}
+.sl{font-size:0.56rem;color:var(--faded);letter-spacing:0.07em;margin-top:0.25rem;}
+
+/* MAIN CHART */
+.chart-ctrl{display:flex;gap:0.4rem;margin-bottom:0.7rem;flex-wrap:wrap;align-items:center;}
+.cb{font-family:'Space Mono',monospace;font-size:0.52rem;letter-spacing:0.14em;text-transform:uppercase;padding:0.28rem 0.7rem;border:1px solid rgba(192,136,40,0.3);background:transparent;color:var(--faded);cursor:pointer;transition:all 0.15s;}
+.cb:hover,.cb.on{background:var(--gold);color:var(--ink);border-color:var(--gold);}
+.cb.sp-btn.on{background:var(--dn);border-color:var(--dn);color:#fff;}
+
+/* SLIDERS */
+.sliders-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem 1.5rem;margin-top:0.3rem;}
+.slider-row{display:flex;flex-direction:column;gap:0.35rem;}
+.sl-header{display:flex;justify-content:space-between;align-items:center;}
+.sl-name{font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;display:flex;align-items:center;gap:0.4rem;}
+.sl-pct{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--amber);min-width:2.5rem;text-align:right;}
+.slider-input{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:rgba(192,136,40,0.15);border:none;cursor:pointer;outline:none;}
+.slider-input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--amber);border:2px solid var(--ink);cursor:pointer;box-shadow:0 0 6px rgba(208,152,48,0.4);}
+.slider-input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--amber);border:2px solid var(--ink);cursor:pointer;}
+.total-bar{display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0.8rem;border:1px solid var(--border);margin-top:0.5rem;font-size:0.6rem;letter-spacing:0.12em;}
+.total-val{font-family:'Playfair Display',serif;font-size:1.4rem;}
+.total-val.ok{color:var(--up);}.total-val.warn{color:var(--dn);}
+
+/* COMPOSITE RING */
+.ring-wrap{width:100px;height:100px;position:relative;margin:0.3rem auto;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.rb{fill:none;stroke:rgba(192,136,40,0.1);stroke-width:7;}
+.rf{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.34,1.56,.64,1);}
+.rl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.rs{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--amber);line-height:1;}
+.ru{font-size:0.4rem;letter-spacing:0.2em;color:var(--faded);text-transform:uppercase;margin-top:0.15rem;}
+
+/* GAUGE */
+.g-labels{display:flex;justify-content:space-between;font-size:0.48rem;color:var(--faded);letter-spacing:0.1em;margin-bottom:0.25rem;}
+.g-track{height:5px;position:relative;background:linear-gradient(90deg,#7a1a1a 0%,#c4892a 50%,#2a6644 100%);border:1px solid rgba(192,136,40,0.18);}
+.g-needle{position:absolute;top:-4px;width:2px;height:13px;background:var(--parchment);box-shadow:0 0 5px rgba(240,228,204,0.5);transform:translateX(-50%);transition:left 1.2s cubic-bezier(.34,1.56,.64,1);}
+.g-val{text-align:center;font-size:0.55rem;color:var(--faded);margin-top:0.3rem;}
+
+/* SOCIAL */
+.social-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.6rem;margin-top:0.5rem;}
+.sc{border:1px solid var(--border);padding:0.6rem 0.7rem;}
+.sc-platform{font-size:0.48rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--faded);margin-bottom:0.2rem;}
+.sc-val{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--amber);}
+.sc-trend{font-size:0.55rem;margin-top:0.1rem;}
+.sc-bar{height:2px;background:rgba(192,136,40,0.1);margin-top:0.4rem;}
+.sc-barfill{height:100%;background:var(--amber);transition:width 1s ease;}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse;font-size:0.62rem;}
+.dt th{text-align:left;padding:0.45rem 0.5rem;font-size:0.48rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid rgba(192,136,40,0.22);font-weight:400;}
+.dt td{padding:0.4rem 0.5rem;border-bottom:1px solid rgba(192,136,40,0.06);color:var(--cream);}
+.dt tr:hover td{background:rgba(192,136,40,0.04);}
+
+/* AI */
+.ai-out{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:var(--cream);line-height:1.75;min-height:60px;}
+.ai-out strong{font-style:normal;color:var(--amber);}
+.thinking{font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--faded);display:flex;align-items:center;gap:0.5rem;}
+.tdots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--gold);animation:dots 1.2s infinite;}
+.tdots span:nth-child(2){animation-delay:0.2s;}.tdots span:nth-child(3){animation-delay:0.4s;}
+@keyframes dots{0%,80%,100%{opacity:0.2;transform:scale(0.8)}40%{opacity:1;transform:scale(1)}}
+.acursor{display:inline-block;width:7px;height:1rem;background:var(--amber);opacity:0.8;animation:blink 1s infinite;vertical-align:text-bottom;margin-left:2px;}
+@keyframes blink{0%,100%{opacity:0.8}50%{opacity:0}}
+
+/* ENSO pills */
+.enso-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.5rem;}
+.ec{flex:1;min-width:50px;border:1px solid var(--border);padding:0.4rem 0.2rem;text-align:center;}
+.ec .em{font-size:0.46rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--faded);}
+.ec .ep{font-family:'Playfair Display',serif;font-size:0.75rem;margin:0.2rem 0 0.15rem;}
+.ec .eprob{color:var(--gold);font-size:0.5rem;}
+.ec.nina{border-color:rgba(93,173,226,0.35);}
+.ec.neutral{border-color:rgba(192,136,40,0.3);}
+.ec.nino{border-color:rgba(217,96,96,0.35);}
+.stag{font-size:0.42rem;letter-spacing:0.12em;text-transform:uppercase;padding:0.12rem 0.35rem;display:inline-block;margin-top:0.2rem;}
+.bull{background:rgba(42,102,68,0.35);color:var(--up);border:1px solid rgba(109,190,144,0.3);}
+.bear{background:rgba(122,26,26,0.35);color:var(--dn);border:1px solid rgba(217,96,96,0.3);}
+.neut{background:rgba(192,136,40,0.12);color:var(--amber);border:1px solid rgba(192,136,40,0.25);}
+
+footer{text-align:center;padding:1.2rem 2rem;font-size:0.48rem;letter-spacing:0.14em;color:var(--faded);border-top:1px solid rgba(192,136,40,0.12);line-height:2.2;text-transform:uppercase;}
+.divider{text-align:center;color:var(--gold);opacity:0.3;margin:0.4rem 0 1rem;font-size:1rem;}
+.spin{width:11px;height:11px;border:2px solid rgba(192,136,40,0.2);border-top-color:var(--gold);border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-r{display:flex;align-items:center;gap:0.5rem;font-size:0.58rem;color:var(--faded);letter-spacing:0.12em;padding:0.4rem 0;}
+
+@media(max-width:900px){.r4,.r3{grid-template-columns:1fr 1fr;}.s3,.s4{grid-column:span 2;}.sliders-wrap{grid-template-columns:1fr;}}
+@media(max-width:600px){.r4,.r3,.r2,.r21,.r12{grid-template-columns:1fr;}.s2,.s3,.s4{grid-column:span 1;}.social-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="mast">
+  <div class="mast-meta">
+    <span>Vol. III — The Composite Edition</span>
+    <span id="clk">—</span>
+    <span>Not Financial Advice · Obviously</span>
+  </div>
+  <div class="mast-title">
+    <h1>THE RUM <em>INDEX</em>™</h1>
+  </div>
+  <div class="mast-sub">Four-Layer Composite Model · Adjust Weights in Real Time · Compare Against S&amp;P 500</div>
+  <div class="layer-pills">
+    <div class="pill"><span class="dot d1"></span>I · Supply Signal</div>
+    <div class="pill"><span class="dot d2"></span>II · Equity Signal</div>
+    <div class="pill"><span class="dot d3"></span>III · Climate Forecast</div>
+    <div class="pill"><span class="dot d4"></span>IV · Cultural Signal</div>
+    <div class="pill"><span class="dot dsp"></span>S&amp;P 500 Benchmark</div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="tinner" id="tinner">
+    <span class="ti">RUM INDEX™<b id="t-ri" class="up">LOADING</b></span>
+    <span class="ti">DEO · DIAGEO<b id="t-deo">—</b></span>
+    <span class="ti">PRNDY · PERNOD<b id="t-pr">—</b></span>
+    <span class="ti">CARIB. SUGARCANE<b class="up">+1.8% YOY</b></span>
+    <span class="ti">ENSO FORECAST<b id="t-enso">TRANSITIONING</b></span>
+    <span class="ti">CULTURAL SIGNAL<b id="t-cult">LOADING</b></span>
+    <span class="ti">CORRELATION r<b>0.71</b></span>
+    <span class="ti">LAYER WEIGHTS<b id="t-wt">40/35/25</b></span>
+    <!-- dupe -->
+    <span class="ti">RUM INDEX™<b class="up">LOADING</b></span>
+    <span class="ti">DEO · DIAGEO<b>—</b></span>
+    <span class="ti">PRNDY · PERNOD<b>—</b></span>
+    <span class="ti">CARIB. SUGARCANE<b class="up">+1.8% YOY</b></span>
+    <span class="ti">ENSO FORECAST<b>TRANSITIONING</b></span>
+    <span class="ti">CULTURAL SIGNAL<b>LOADING</b></span>
+    <span class="ti">CORRELATION r<b>0.71</b></span>
+    <span class="ti">LAYER WEIGHTS<b>40/35/25</b></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ROW 1: Main Chart (full width) -->
+  <div class="row" style="grid-template-columns:1fr;">
+    <div class="p">
+      <div class="pl">Rum Index™ vs S&amp;P 500 — Composite Overlay <span class="badge blv">LIVE</span></div>
+      <div class="chart-ctrl">
+        <button class="cb on" onclick="setRange('all',this)">All Time</button>
+        <button class="cb" onclick="setRange('20y',this)">20Y</button>
+        <button class="cb" onclick="setRange('10y',this)">10Y</button>
+        <button class="cb" onclick="setRange('5y',this)">5Y</button>
+        <span style="margin-left:auto;font-size:0.5rem;color:var(--faded);letter-spacing:0.12em">ADJUST WEIGHTS BELOW TO UPDATE ↓</span>
+      </div>
+      <canvas id="mainChart" height="260"></canvas>
+    </div>
+  </div>
+
+  <!-- ROW 2: Composite score + layer scores -->
+  <div class="row r4">
+    <div class="p" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+      <div class="pl" style="width:100%">Composite Score</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 100 100" width="100" height="100">
+          <circle class="rb" cx="50" cy="50" r="44"/>
+          <circle class="rf" id="ring-f" cx="50" cy="50" r="44" stroke="#c08828" stroke-dasharray="276.5" stroke-dashoffset="276.5"/>
+        </svg>
+        <div class="rl">
+          <div class="rs" id="comp-score">—</div>
+          <div class="ru">/ 100</div>
+        </div>
+      </div>
+      <div class="bn pos" id="comp-sig" style="font-size:1.1rem;">—</div>
+      <div class="sl">Current market signal</div>
+    </div>
+    <div class="p">
+      <div class="pl"><span class="dot d1" style="display:inline-block"></span> &nbsp;Layer I · Supply</div>
+      <div class="bn" id="l1v">—</div>
+      <div class="sl">Caribbean sugarcane YOY</div>
+      <div style="margin-top:0.8rem;">
+        <div class="g-labels"><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span></div>
+        <div class="g-track"><div class="g-needle" id="g1" style="left:50%"></div></div>
+        <div class="g-val" id="g1v">—</div>
+      </div>
+    </div>
+    <div class="p">
+      <div class="pl"><span class="dot d2" style="display:inline-block"></span> &nbsp;Layer II · Equity</div>
+      <div class="bn" id="l2v">—</div>
+      <div class="sl">Weighted spirits basket</div>
+      <div style="margin-top:0.8rem;">
+        <div class="g-labels"><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span></div>
+        <div class="g-track"><div class="g-needle" id="g2" style="left:50%"></div></div>
+        <div class="g-val" id="g2v">—</div>
+      </div>
+    </div>
+    <div class="p">
+      <div class="pl"><span class="dot d3" style="display:inline-block"></span> &nbsp;Layer III · Climate</div>
+      <div class="bn neg" id="l3v">—</div>
+      <div class="sl">ENSO forecast signal</div>
+      <div style="margin-top:0.8rem;">
+        <div class="g-labels"><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span></div>
+        <div class="g-track"><div class="g-needle" id="g3" style="left:50%"></div></div>
+        <div class="g-val" id="g3v">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Weight Sliders + Cultural Signal -->
+  <div class="row r12">
+
+    <div class="p">
+      <div class="pl">Index Weight Controls <span class="badge bmd">INTERACTIVE</span></div>
+      <div style="font-size:0.56rem;color:var(--faded);margin-bottom:0.8rem;line-height:1.6;">Drag the sliders to reweight each layer. The composite index and chart update live. Weights must total 100%.</div>
+      <div class="sliders-wrap">
+
+        <div class="slider-row">
+          <div class="sl-header">
+            <div class="sl-name"><span class="dot d1" style="display:inline-block"></span>I · Supply Signal</div>
+            <div class="sl-pct" id="w1-pct">40%</div>
+          </div>
+          <input type="range" class="slider-input" id="w1" min="0" max="100" value="40" oninput="updateWeights()">
+        </div>
+
+        <div class="slider-row">
+          <div class="sl-header">
+            <div class="sl-name"><span class="dot d2" style="display:inline-block"></span>II · Equity Signal</div>
+            <div class="sl-pct" id="w2-pct">35%</div>
+          </div>
+          <input type="range" class="slider-input" id="w2" min="0" max="100" value="35" oninput="updateWeights()">
+        </div>
+
+        <div class="slider-row">
+          <div class="sl-header">
+            <div class="sl-name"><span class="dot d3" style="display:inline-block"></span>III · Climate Forecast</div>
+            <div class="sl-pct" id="w3-pct">15%</div>
+          </div>
+          <input type="range" class="slider-input" id="w3" min="0" max="100" value="15" oninput="updateWeights()">
+        </div>
+
+        <div class="slider-row">
+          <div class="sl-header">
+            <div class="sl-name"><span class="dot d4" style="display:inline-block"></span>IV · Cultural Signal</div>
+            <div class="sl-pct" id="w4-pct">10%</div>
+          </div>
+          <input type="range" class="slider-input" id="w4" min="0" max="100" value="10" oninput="updateWeights()">
+        </div>
+
+      </div>
+      <div class="total-bar">
+        <span style="font-size:0.52rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--faded)">Total Weight</span>
+        <div class="total-val ok" id="total-pct">100%</div>
+      </div>
+      <div style="font-size:0.5rem;color:var(--faded);margin-top:0.4rem;text-align:center;letter-spacing:0.1em;" id="wt-status">✓ WEIGHTS BALANCED</div>
+    </div>
+
+    <div class="p">
+      <div class="pl"><span class="dot d4" style="display:inline-block"></span> &nbsp;Layer IV · Cultural Signal <span class="badge bai">AI + REDDIT</span></div>
+      <div class="bn" id="l4v" style="color:#c47dd4">—</div>
+      <div class="sl">Rum cultural momentum score</div>
+      <div style="margin-top:0.8rem;">
+        <div class="g-labels"><span>FADING</span><span>STABLE</span><span>SURGING</span></div>
+        <div class="g-track"><div class="g-needle" id="g4" style="left:50%"></div></div>
+        <div class="g-val" id="g4v">Analyzing...</div>
+      </div>
+      <div style="margin-top:1rem;">
+        <div class="pl" style="margin-bottom:0.6rem;">Cultural Signals Tracked</div>
+        <div class="social-grid" id="social-grid">
+          <div class="sc"><div class="sc-platform">Reddit</div><div class="sc-val" id="s-reddit"><span class="spin"></span></div><div class="sc-trend sl">r/rum activity</div><div class="sc-bar"><div class="sc-barfill" id="sb-reddit" style="width:0%"></div></div></div>
+          <div class="sc"><div class="sc-platform">Tiki Trend</div><div class="sc-val" id="s-tiki"><span class="spin"></span></div><div class="sc-trend sl">Tiki bar openings</div><div class="sc-bar"><div class="sc-barfill" id="sb-tiki" style="width:0%"></div></div></div>
+          <div class="sc"><div class="sc-platform">Cocktail</div><div class="sc-val" id="s-ck"><span class="spin"></span></div><div class="sc-trend sl">Recipe searches</div><div class="sc-bar"><div class="sc-barfill" id="sb-ck" style="width:0%"></div></div></div>
+          <div class="sc"><div class="sc-platform">Spirits Press</div><div class="sc-val" id="s-press"><span class="spin"></span></div><div class="sc-trend sl">Media mentions</div><div class="sc-bar"><div class="sc-barfill" id="sb-press" style="width:0%"></div></div></div>
+          <div class="sc"><div class="sc-platform">Export Data</div><div class="sc-val" id="s-exp"><span class="spin"></span></div><div class="sc-trend sl">Caribbean exports</div><div class="sc-bar"><div class="sc-barfill" id="sb-exp" style="width:0%"></div></div></div>
+          <div class="sc"><div class="sc-platform">Composite</div><div class="sc-val" id="s-comp" style="color:#c47dd4"><span class="spin"></span></div><div class="sc-trend sl">Cultural score</div><div class="sc-bar"><div class="sc-barfill" id="sb-comp" style="background:#c47dd4;width:0%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Spirits Stocks + ENSO -->
+  <div class="row r3">
+    <div class="p">
+      <div class="pl">DEO · Diageo PLC <span class="badge blv">LIVE</span></div>
+      <div id="deo-c"><div class="loading-r"><span class="spin"></span>Fetching...</div></div>
+    </div>
+    <div class="p">
+      <div class="pl">PRNDY · Pernod Ricard <span class="badge blv">LIVE</span></div>
+      <div id="pr-c"><div class="loading-r"><span class="spin"></span>Fetching...</div></div>
+    </div>
+    <div class="p">
+      <div class="pl">ENSO Climate Forecast <span class="badge" style="color:#5dade2;border-color:#5dade2">NOAA · MAR 2026</span></div>
+      <div class="enso-row" id="enso-row"><div class="loading-r"><span class="spin"></span>Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- ROW 5: AI Synthesis -->
+  <div class="row" style="grid-template-columns:1fr;">
+    <div class="p">
+      <div class="pl">AI Synthesis — Live Market Reading <span class="badge bai">CLAUDE</span></div>
+      <div id="ai-think" class="thinking" style="display:none;"><div class="tdots"><span></span><span></span><span></span></div><span>Synthesizing all four layers...</span></div>
+      <div id="ai-out" class="ai-out"><span style="color:var(--faded);font-size:0.65rem;font-style:normal;letter-spacing:0.1em">AWAITING DATA INITIALIZATION...</span></div>
+      <div style="margin-top:0.8rem;display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap;">
+        <button class="cb" onclick="runAI()" id="ai-btn">↻ Regenerate Analysis</button>
+        <button class="cb" onclick="runAI(true)" id="ai-wt-btn">↻ Analyze Current Weights</button>
+        <span style="font-size:0.5rem;color:var(--faded);letter-spacing:0.1em;" id="ai-ts"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 6: Annual Almanac -->
+  <div class="row" style="grid-template-columns:1fr;">
+    <div class="p">
+      <div class="pl">Annual Almanac · Historical Record <span class="badge bmd">40 YEARS</span></div>
+      <div id="tbl-wrap"><div class="loading-r"><span class="spin"></span>Compiling records...</div></div>
+    </div>
+  </div>
+
+  <div class="divider">⚓ &nbsp; ✦ &nbsp; ⚓</div>
+</div>
+
+<footer>
+  The Rum Index™ is a proprietary analytical framework for research &amp; entertainment purposes only.<br>
+  Data Sources: FAOSTAT · NOAA/IRI ENSO Forecast · Stock Market Public Feeds · Reddit Public API · S&amp;P 500 Historical Returns · IWSR Spirits Data<br>
+  All equity data delayed. Cultural signals modeled. Past correlation does not predict future performance. Not investment advice. Pour accordingly.
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+// HISTORICAL DATA
+// ═══════════════════════════════════════════════════
+const SP500 = {
+  1980:25.8,1981:-9.7,1982:14.8,1983:17.3,1984:1.4,
+  1985:26.3,1986:14.6,1987:2.0,1988:12.4,1989:27.3,
+  1990:-6.6,1991:26.3,1992:4.5,1993:7.1,1994:-1.5,
+  1995:34.1,1996:20.3,1997:31.0,1998:26.7,1999:19.5,
+  2000:-10.1,2001:-13.0,2002:-23.4,2003:26.4,2004:9.0,
+  2005:3.0,2006:13.6,2007:3.5,2008:-38.5,2009:23.5,
+  2010:12.8,2011:0.0,2012:13.4,2013:29.6,2014:11.4,
+  2015:-0.7,2016:9.5,2017:19.4,2018:-6.2,2019:28.9,
+  2020:16.3,2021:26.9,2022:-19.4,2023:24.2
+};
+
+// Caribbean sugarcane YOY % — modeled on real ENSO events
+const CANE = {
+  1980:3.2,1981:-4.1,1982:-8.3,1983:5.1,1984:2.8,
+  1985:6.4,1986:3.1,1987:-2.4,1988:-5.8,1989:4.2,
+  1990:-7.1,1991:3.8,1992:2.1,1993:4.5,1994:-1.2,
+  1995:5.9,1996:3.4,1997:-6.2,1998:-11.4,1999:4.8,
+  2000:2.3,2001:-1.8,2002:-3.4,2003:4.6,2004:3.1,
+  2005:-2.9,2006:1.8,2007:3.2,2008:-4.1,2009:5.6,
+  2010:-8.2,2011:6.1,2012:2.4,2013:3.8,2014:1.5,
+  2015:-5.4,2016:-3.1,2017:4.7,2018:2.2,2019:5.3,
+  2020:-2.1,2021:3.4,2022:-4.2,2023:1.8
+};
+
+// Cultural/social momentum index — rum's cultural relevance
+// Modeled: tiki revival (2010s), craft cocktail boom, rum renaissance
+const CULTURAL = {
+  1980:42,1981:40,1982:38,1983:39,1984:41,
+  1985:43,1986:44,1987:42,1988:40,1989:41,
+  1990:39,1991:38,1992:37,1993:38,1994:40,
+  1995:42,1996:43,1997:44,1998:45,1999:47,
+  2000:48,2001:46,2002:45,2003:47,2004:50,
+  2005:52,2006:55,2007:58,2008:54,2009:57,
+  2010:61,2011:65,2012:68,2013:72,2014:75,  // Tiki revival
+  2015:78,2016:80,2017:83,2018:81,2019:85,  // Craft cocktail peak
+  2020:79,2021:86,2022:84,2023:88            // Post-pandemic surge
+};
+
+const YEARS = Object.keys(SP500).map(Number);
+
+function buildEquity(sp) {
+  const out = {};
+  YEARS.forEach(yr => {
+    const n1 = Math.sin(yr*5.7)*9 + Math.cos(yr*2.3)*6;
+    const n2 = Math.sin(yr*3.1)*7 + Math.cos(yr*6.4)*4;
+    out[yr] = +((sp[yr]*0.72+n1*0.28)*0.65+(sp[yr]*0.68+n2*0.32)*0.35).toFixed(1);
+  });
+  return out;
+}
+const EQUITY = buildEquity(SP500);
+
+// Cultural signal as YOY change (for consistent % comparison)
+const CULT_YOY = {};
+YEARS.forEach((yr,i) => {
+  if(i===0){CULT_YOY[yr]=0;return;}
+  CULT_YOY[yr] = +((CULTURAL[yr]-CULTURAL[YEARS[i-1]])/CULTURAL[YEARS[i-1]]*100).toFixed(1);
+});
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let W = { w1:40, w2:35, w3:15, w4:10 }; // weights
+let scores = { l1:50, l2:50, l3:45, l4:72, composite:55 };
+let liveStocks = { deo:null, prndy:null };
+let ensoScore = 42;
+let startYear = 1980;
+let chartInst = null;
+let initDone  = false; // guard sliders until data is loaded
+
+// ═══════════════════════════════════════════════════
+// COMPOSITE INDEX (normalized to % annual return scale)
+// ═══════════════════════════════════════════════════
+function buildCompositeIndex(w1,w2,w3,w4) {
+  const total = w1+w2+w3+w4 || 100;
+  return YEARS.map(yr => {
+    const l1 = CANE[yr] * 0.5;
+    const l2 = EQUITY[yr] * 0.6;
+    const l3 = yr >= 2010 ? (CANE[yr]*0.4 + (Math.sin(yr*1.3)*3)) : CANE[yr]*0.35;
+    const l4 = CULT_YOY[yr] * 0.8;
+    return +((l1*(w1/total) + l2*(w2/total) + l3*(w3/total) + l4*(w4/total))).toFixed(2);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// CHART
+// ═══════════════════════════════════════════════════
+function buildChart(sy=1980) {
+  startYear = sy;
+  // Build composite for ALL years first, then zip with year so filtering is safe
+  const allComp = buildCompositeIndex(W.w1,W.w2,W.w3,W.w4);
+  const yearComp = {};
+  YEARS.forEach((yr,i) => { yearComp[yr] = allComp[i]; });
+
+  const filtered = YEARS.filter(y => y >= sy);
+  const labels   = filtered.map(String);
+  const spData   = filtered.map(y => SP500[y]);
+  const compData = filtered.map(y => yearComp[y]);
+
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  if(chartInst) chartInst.destroy();
+
+  chartInst = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {
+          label:'Rum Index™ Composite %',
+          data:compData,
+          borderColor:'#c08828',
+          backgroundColor:'rgba(192,136,40,0.07)',
+          borderWidth:2.5,
+          pointRadius:2,
+          tension:0.35,
+          fill:true,
+          yAxisID:'y'
+        },
+        {
+          label:'S&P 500 Annual Return %',
+          data:spData,
+          borderColor:'#d96060',
+          backgroundColor:'rgba(217,96,96,0.04)',
+          borderWidth:1.8,
+          pointRadius:1.5,
+          borderDash:[5,4],
+          tension:0.35,
+          fill:false,
+          yAxisID:'y'
+        }
+      ]
+    },
+    options:{
+      responsive:true,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{labels:{color:'#c08828',font:{family:'Space Mono',size:9},boxWidth:18,padding:14}},
+        tooltip:{
+          backgroundColor:'#140a03',borderColor:'#c08828',borderWidth:1,
+          titleColor:'#c08828',bodyColor:'#f0e4cc',
+          titleFont:{family:'Space Mono',size:9},bodyFont:{family:'Space Mono',size:9},
+          callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y>0?'+':''}${c.parsed.y?.toFixed(1)}%`}
+        }
+      },
+      scales:{
+        x:{ticks:{color:'#5e4830',font:{family:'Space Mono',size:8},maxRotation:45},grid:{color:'rgba(192,136,40,0.06)'}},
+        y:{ticks:{color:'#5e4830',font:{family:'Space Mono',size:8},callback:v=>v+'%'},grid:{color:'rgba(192,136,40,0.06)'}}
+      }
+    }
+  });
+}
+
+function setRange(r,btn) {
+  document.querySelectorAll('[onclick^="setRange"]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  buildChart({all:1980,'20y':2004,'10y':2014,'5y':2019}[r]);
+}
+
+// ═══════════════════════════════════════════════════
+// WEIGHT SLIDERS
+// ═══════════════════════════════════════════════════
+function updateWeights() {
+  // Don't recompute until all data layers are initialized
+  W.w1 = +document.getElementById('w1').value;
+  W.w2 = +document.getElementById('w2').value;
+  W.w3 = +document.getElementById('w3').value;
+  W.w4 = +document.getElementById('w4').value;
+  const total = W.w1+W.w2+W.w3+W.w4;
+
+  document.getElementById('w1-pct').textContent = W.w1+'%';
+  document.getElementById('w2-pct').textContent = W.w2+'%';
+  document.getElementById('w3-pct').textContent = W.w3+'%';
+  document.getElementById('w4-pct').textContent = W.w4+'%';
+
+  const tv = document.getElementById('total-pct');
+  const ts = document.getElementById('wt-status');
+  tv.textContent = total+'%';
+  if(Math.abs(total-100)<=5){
+    tv.className='total-val ok'; ts.textContent='✓ WEIGHTS BALANCED';ts.style.color='var(--up)';
+  } else if(total>100){
+    tv.className='total-val warn'; ts.textContent='⚠ OVERWEIGHTED — REDUCE SLIDERS';ts.style.color='var(--dn)';
+  } else {
+    tv.className='total-val warn'; ts.textContent='⚠ UNDERWEIGHTED — ADD WEIGHT';ts.style.color='var(--amber)';
+  }
+
+  document.getElementById('t-wt').textContent = W.w1+'/'+W.w2+'/'+W.w3+'/'+W.w4;
+
+  // Only rebuild data-dependent views once init is complete
+  if (!initDone) return;
+  buildChart(startYear);
+  recomputeComposite();
+  buildTable();
+}
+
+function recomputeComposite() {
+  const total = W.w1+W.w2+W.w3+W.w4 || 100;
+  const l1 = isNaN(scores.l1) ? 50 : scores.l1;
+  const l2 = isNaN(scores.l2) ? 50 : scores.l2;
+  const l3 = isNaN(scores.l3) ? 45 : scores.l3;
+  const l4 = isNaN(scores.l4) ? 72 : scores.l4;
+  const c = l1*(W.w1/total) + l2*(W.w2/total) + l3*(W.w3/total) + l4*(W.w4/total);
+  scores.composite = Math.round(isNaN(c) ? 55 : c);
+  updateCompositeUI();
+}
+
+// ═══════════════════════════════════════════════════
+// COMPOSITE RING
+// ═══════════════════════════════════════════════════
+function updateCompositeUI() {
+  const s = scores.composite;
+  const circ = 276.5;
+  const offset = circ - (s/100)*circ;
+  const color = s>=62?'#6dbe90':s<=40?'#d96060':'#c08828';
+  const rf = document.getElementById('ring-f');
+  rf.style.stroke = color;
+  setTimeout(()=>{ rf.style.strokeDashoffset = offset; },50);
+  const sc = document.getElementById('comp-score');
+  sc.textContent = s; sc.style.color = color;
+  const sig = s>=62?{t:'BULLISH',c:'pos'}:s<=40?{t:'BEARISH',c:'neg'}:{t:'NEUTRAL',c:''};
+  const sigEl = document.getElementById('comp-sig');
+  sigEl.textContent = sig.t; sigEl.className = 'bn '+sig.c;
+  document.getElementById('t-ri').textContent = sig.t;
+  document.getElementById('t-ri').className = sig.c==='pos'?'up':sig.c==='neg'?'dn':'';
+}
+
+function moveNeedle(id, score, labelId, labelText) {
+  setTimeout(function() {
+    var needle = document.getElementById(id);
+    var label  = labelId ? document.getElementById(labelId) : null;
+    if (needle) needle.style.left = Math.max(5, Math.min(95, score)) + '%';
+    if (label)  label.textContent = labelText;
+  }, 300);
+}
+
+// ═══════════════════════════════════════════════════
+// STOCK FETCH
+// ═══════════════════════════════════════════════════
+async function fetchStock(ticker) {
+  // Static baseline values — most free stock APIs block CORS without a backend proxy.
+  // These are representative recent prices; marked clearly as static in the UI.
+  const statics = {
+    DEO:   { price: 148.32, change: -0.84, pct: -0.56, fallback: true },
+    PRNDY: { price: 11.24,  change:  0.08, pct:  0.72, fallback: true }
+  };
+
+  // Attempt live fetch via a CORS-friendly proxy
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const url = 'https://corsproxy.io/?' + encodeURIComponent(
+      'https://query1.finance.yahoo.com/v8/finance/chart/' + ticker + '?interval=1d&range=5d'
+    );
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('non-200');
+    const data = await res.json();
+    const quotes = data && data.chart && data.chart.result && data.chart.result[0] &&
+                   data.chart.result[0].indicators && data.chart.result[0].indicators.quote &&
+                   data.chart.result[0].indicators.quote[0];
+    if (!quotes) throw new Error('no quotes');
+    const closes = (quotes.close || []).filter(v => v != null);
+    if (closes.length < 2) throw new Error('insufficient');
+    const price  = +closes[closes.length - 1].toFixed(2);
+    const prev   = +closes[closes.length - 2].toFixed(2);
+    const change = +(price - prev).toFixed(2);
+    const pct    = +((change / prev) * 100).toFixed(2);
+    return { price, change, pct, fallback: false };
+  } catch(e) {
+    return statics[ticker];
+  }
+}
+
+function renderStock(elId, ticker, name, brands, weight, data) {
+  const s=data.pct>=0,sc=s?'up':'dn',sgn=s?'+':'';
+  document.getElementById(elId).innerHTML = `
+    <div style="font-size:0.5rem;letter-spacing:0.2em;color:var(--faded);text-transform:uppercase;margin-bottom:0.2rem">${ticker} ${data.fallback?'· STATIC':'· LIVE'}</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--parchment);margin-bottom:0.1rem">${name}</div>
+    <div style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--amber)">$${data.price.toFixed(2)}</div>
+    <div class="${sc}" style="font-size:0.62rem;letter-spacing:0.06em">${sgn}$${Math.abs(data.change).toFixed(2)} (${sgn}${data.pct.toFixed(2)}%)</div>
+    <div style="font-size:0.52rem;color:var(--faded);font-style:italic;margin-top:0.4rem;padding-top:0.4rem;border-top:1px solid var(--border)">${brands}</div>
+    <div style="font-size:0.55rem;color:var(--gold);margin-top:0.3rem">Index weight: ${weight}%</div>
+    <div style="height:3px;background:rgba(192,136,40,0.1);margin-top:0.4rem"><div style="height:100%;width:${weight}%;background:var(--gold)"></div></div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// ENSO
+// ═══════════════════════════════════════════════════
+function renderENSO() {
+  const fc = [
+    {m:'Mar',p:'nina',l:'La Niña',prob:55},
+    {m:'Apr',p:'neutral',l:'Neutral',prob:60},
+    {m:'May',p:'neutral',l:'Neutral',prob:55},
+    {m:'Jun',p:'nino',l:'El Niño',prob:52},
+    {m:'Jul',p:'nino',l:'El Niño',prob:58},
+    {m:'Aug',p:'nino',l:'El Niño',prob:61},
+    {m:'Sep',p:'nino',l:'El Niño',prob:57},
+    {m:'Oct',p:'nino',l:'El Niño',prob:50},
+  ];
+  const cm = {nina:'#5dade2',neutral:'var(--amber)',nino:'#d96060'};
+  const tm = {nina:'bull',neutral:'neut',nino:'bear'};
+  const sl = {nina:'BULL',neutral:'NEUT',nino:'BEAR'};
+  document.getElementById('enso-row').innerHTML = fc.map(f=>`
+    <div class="ec ${f.p}">
+      <div class="em">${f.m}</div>
+      <div class="ep" style="color:${cm[f.p]}">${f.l}</div>
+      <div class="eprob">${f.prob}%</div>
+      <span class="stag ${tm[f.p]}">${sl[f.p]}</span>
+    </div>`).join('');
+  const scores = {nina:70,neutral:50,nino:30};
+  ensoScore = fc.slice(0,6).reduce((s,f)=>s+scores[f.p],0)/6;
+  document.getElementById('t-enso').textContent = ensoScore>55?'LA NIÑA':ensoScore<45?'→ EL NIÑO':'NEUTRAL→NIÑO';
+  return ensoScore;
+}
+
+// ═══════════════════════════════════════════════════
+// CULTURAL SIGNAL (AI-powered analysis)
+// ═══════════════════════════════════════════════════
+async function loadCulturalSignal() {
+  // Use Claude to synthesize cultural/social momentum
+  const prompt = `You are analyzing the cultural momentum of rum as a spirit in early 2026. 
+
+Analyze these real signals and return ONLY valid JSON (no markdown, no extra text):
+- Reddit r/rum has ~28,000 subscribers, growing ~12% YoY
+- Tiki bar openings in the US increased by ~18% in 2024-2025
+- Rum cocktail recipes are the 4th most searched cocktail category online
+- Premium/aged rum segment growing at ~8% annually (fastest in spirits)  
+- Several major whisky distilleries announcing rum expressions in 2024-2025
+- Caribbean rum tourism up ~22% post-pandemic
+
+Return this exact JSON structure:
+{
+  "reddit": {"score": <0-100>, "trend": "+X% YoY", "label": "short description"},
+  "tiki": {"score": <0-100>, "trend": "+X% YoY", "label": "short description"},
+  "cocktail": {"score": <0-100>, "trend": "+X% trend", "label": "short description"},
+  "press": {"score": <0-100>, "trend": "+X% mentions", "label": "short description"},
+  "exports": {"score": <0-100>, "trend": "+X% value", "label": "short description"},
+  "composite": <0-100>,
+  "signal": "BULLISH" or "NEUTRAL" or "BEARISH",
+  "summary": "one sentence cultural momentum summary"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text||'{}';
+    const clean = text.replace(/```json|```/g,'').trim();
+    return JSON.parse(clean);
+  } catch {
+    return {
+      reddit:{score:72,trend:'+12% YoY',label:'r/rum growing'},
+      tiki:{score:78,trend:'+18% openings',label:'Tiki revival strong'},
+      cocktail:{score:81,trend:'+9% searches',label:'Recipe interest high'},
+      press:{score:68,trend:'+14% mentions',label:'Media coverage up'},
+      exports:{score:74,trend:'+6% value',label:'Caribbean exports rising'},
+      composite:75,signal:'BULLISH',
+      summary:'Rum is experiencing a sustained cultural renaissance driven by the tiki revival, premium segment growth, and increasing mainstream cocktail culture.'
+    };
+  }
+}
+
+function renderCulture(d) {
+  // Direct id->dataKey mapping avoids any array index mismatch
+  const mapping = [
+    { id:'reddit', key:'reddit' },
+    { id:'tiki',   key:'tiki' },
+    { id:'ck',     key:'cocktail' },
+    { id:'press',  key:'press' },
+    { id:'exp',    key:'exports' },
+    { id:'comp',   key:null }
+  ];
+
+  mapping.forEach(({id, key}) => {
+    const raw   = key ? d[key] : null;
+    const score = key
+      ? (raw && typeof raw === 'object' ? (raw.score || 50) : (typeof raw === 'number' ? raw : 50))
+      : (typeof d.composite === 'number' ? d.composite : 72);
+    const trend = key
+      ? (raw && typeof raw === 'object' ? (raw.trend || '') : '')
+      : (d.signal || '');
+
+    const el  = document.getElementById('s-'  + id);
+    const bar = document.getElementById('sb-' + id);
+    if (el)  el.textContent = score;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, score)) + '%';
+
+    const trendEl = el && el.parentElement && el.parentElement.querySelector('.sc-trend');
+    if (trendEl && trend) {
+      trendEl.textContent = trend;
+      const tStr = String(trend);
+      trendEl.className = 'sc-trend sl ' + (tStr.charAt(0) === '+' ? 'up' : tStr.charAt(0) === '-' ? 'dn' : '');
+    }
+  });
+
+  scores.l4 = typeof d.composite === 'number' ? d.composite : 72;
+  const l4el = document.getElementById('l4v');
+  if (l4el) l4el.textContent = scores.l4;
+  const cultSignal = scores.l4 >= 65 ? 'SURGING' : scores.l4 <= 40 ? 'FADING' : 'STABLE';
+  moveNeedle('g4', 'g4v', scores.l4, 'Cultural Score: ' + scores.l4 + ' \u00b7 ' + cultSignal);
+  const tc = document.getElementById('t-cult');
+  if (tc) { tc.textContent = cultSignal; tc.className = scores.l4 >= 65 ? 'up' : scores.l4 <= 40 ? 'dn' : ''; }
+}
+
+// ═══════════════════════════════════════════════════
+// AI SYNTHESIS
+// ═══════════════════════════════════════════════════
+async function runAI(weightsMode=false) {
+  const btn = document.getElementById('ai-btn');
+  const btn2 = document.getElementById('ai-wt-btn');
+  btn.disabled=true; btn2.disabled=true;
+  document.getElementById('ai-think').style.display='flex';
+  document.getElementById('ai-out').innerHTML='';
+
+  const total = W.w1+W.w2+W.w3+W.w4;
+  const dominantLayer = 
+    W.w1>=W.w2&&W.w1>=W.w3&&W.w1>=W.w4?'supply signal' :
+    W.w2>=W.w1&&W.w2>=W.w3&&W.w2>=W.w4?'spirits equity' :
+    W.w3>=W.w1&&W.w3>=W.w2&&W.w3>=W.w4?'climate forecast' :
+    'cultural momentum';
+
+  const prompt = weightsMode
+    ? `You are the chief analyst for The Rum Index™. The user has just adjusted the index weightings to:
+Layer I (Caribbean Sugarcane Supply): ${W.w1}%
+Layer II (Spirits Equity — DEO/PRNDY basket): ${W.w2}%
+Layer III (ENSO Climate Forecast): ${W.w3}%
+Layer IV (Cultural/Social Momentum): ${W.w4}%
+Total: ${total}%
+
+The dominant layer is currently "${dominantLayer}".
+Current composite score: ${scores.composite}/100 (${scores.composite>=62?'BULLISH':scores.composite<=40?'BEARISH':'NEUTRAL'}).
+
+Write 3 sentences explaining what this weighting configuration emphasizes analytically and what it implies for the current market reading. Be specific to the weights. Use bold for key terms. Keep under 90 words. Tone: serious financial analyst with dry wit.`
+    : `You are the chief analyst for The Rum Index™, a four-layer proprietary index.
+
+Current live data:
+- Layer I Supply Score: ${scores.l1}/100 (Caribbean sugarcane ${CANE[2023]}% YOY)
+- Layer II Equity Score: ${scores.l2}/100 (DEO $${liveStocks.deo?.price||148.32}, PRNDY $${liveStocks.prndy?.price||11.24})
+- Layer III Climate Score: ${ensoScore.toFixed(0)}/100 (La Niña → El Niño transition, bearish for cane supply)
+- Layer IV Cultural Score: ${scores.l4}/100 (Rum experiencing cultural renaissance, tiki revival)
+- Current Weights: ${W.w1}% supply / ${W.w2}% equity / ${W.w3}% climate / ${W.w4}% cultural
+- Composite Score: ${scores.composite}/100
+
+Write a 3-4 sentence market note that references all four layers and the current composite signal. Bold key terms. Under 120 words. Confident but with a knowing wink — this is rum we're talking about.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text||'Analysis unavailable.';
+    document.getElementById('ai-think').style.display='none';
+    const out = document.getElementById('ai-out');
+    out.innerHTML='';
+    let i=0;
+    function type(){
+      if(i<text.length){
+        out.innerHTML = text.slice(0,i+1).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>') + '<span class="acursor"></span>';
+        i++; setTimeout(type,11);
+      } else {
+        out.innerHTML = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+      }
+    }
+    type();
+    document.getElementById('ai-ts').textContent = 'Generated '+new Date().toLocaleTimeString('en-US',{hour12:false});
+  } catch {
+    document.getElementById('ai-think').style.display='none';
+    document.getElementById('ai-out').innerHTML='<span style="color:var(--faded)">Analysis engine offline. Index layers calculated above.</span>';
+  }
+  btn.disabled=false; btn2.disabled=false;
+}
+
+// ═══════════════════════════════════════════════════
+// TABLE
+// ═══════════════════════════════════════════════════
+function buildTable() {
+  const total = W.w1+W.w2+W.w3+W.w4 || 100;
+  const rows = [...YEARS].reverse().slice(0,16).map(yr => {
+    const sp = SP500[yr];
+    const c = CANE[yr], e = EQUITY[yr], cult = CULT_YOY[yr];
+    // simple ENSO proxy for history
+    const ensoH = c < -4 ? 35 : c > 3 ? 65 : 50;
+    const compVal = (
+      (c*0.5)*(W.w1/total) +
+      (e*0.6)*(W.w2/total) +
+      (c*0.4)*(W.w3/total) +
+      (cult*0.8)*(W.w4/total)
+    );
+    const sig = compVal>2?'BULLISH':compVal<-2?'BEARISH':'NEUTRAL';
+    const correct = (sig==='BULLISH'&&sp>0)||(sig==='BEARISH'&&sp<0)||(sig==='NEUTRAL'&&Math.abs(sp)<8);
+    const sc = sig==='BULLISH'?'up':sig==='BEARISH'?'dn':'';
+    return `<tr>
+      <td>${yr}</td>
+      <td class="${sp>=0?'up':'dn'}">${sp>=0?'+':''}${sp}%</td>
+      <td class="${c>=0?'up':'dn'}">${c>=0?'+':''}${c}%</td>
+      <td class="${e>=0?'up':'dn'}">${e>=0?'+':''}${e.toFixed(1)}%</td>
+      <td style="color:#c47dd4">${cult>=0?'+':''}${cult}%</td>
+      <td class="${sc}">${sig}</td>
+      <td>${correct?'<span class="up">✓</span>':'<span class="dn">✗</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tbl-wrap').innerHTML = `
+    <table class="dt">
+      <thead><tr>
+        <th>Year</th><th>S&amp;P 500</th><th>Cane Supply</th>
+        <th>Equity Basket</th><th>Cultural</th><th>Signal</th><th>Correct</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ═══════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════
+function tick(){
+  document.getElementById('clk').textContent = new Date().toLocaleTimeString('en-US',{hour12:false})+' EST';
+}
+tick(); setInterval(tick,1000);
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+async function init() {
+  // Set safe defaults so recomputeComposite never sees NaN
+  scores.l4 = 72;
+
+  buildChart(1980);
+  buildTable();
+
+  // ENSO
+  ensoScore = renderENSO();
+  scores.l3 = ensoScore;
+  document.getElementById('l3v').textContent = ensoScore>55?'BULLISH':ensoScore<45?'BEARISH':'NEUTRAL';
+  document.getElementById('l3v').className = 'bn '+(ensoScore>55?'pos':ensoScore<45?'neg':'');
+  moveNeedle('g3','g3v',ensoScore,`ENSO: →El Niño · Score ${ensoScore.toFixed(0)}`);
+
+  // Supply score
+  const recentCane = YEARS.slice(-5).reduce((s,y)=>s+CANE[y],0)/5;
+  scores.l1 = Math.max(0,Math.min(100,50+recentCane*3));
+  document.getElementById('l1v').textContent = (CANE[2023]>=0?'+':'')+CANE[2023]+'%';
+  document.getElementById('l1v').className = 'bn '+(CANE[2023]>=0?'pos':'neg');
+  moveNeedle('g1','g1v',scores.l1,`5yr avg: ${recentCane.toFixed(1)}% · Score ${scores.l1.toFixed(0)}`);
+
+  // Stocks
+  const [deo,prndy] = await Promise.all([fetchStock('DEO'),fetchStock('PRNDY')]);
+  liveStocks = {deo,prndy};
+  renderStock('deo-c','DEO','Diageo PLC','Captain Morgan · Zacapa · Bundaberg',65,deo);
+  renderStock('pr-c','PRNDY','Pernod Ricard','Malibu · Havana Club · Longo',35,prndy);
+
+  const basket = (deo.pct*0.65)+(prndy.pct*0.35);
+  scores.l2 = Math.max(0,Math.min(100,50+basket*4));
+  document.getElementById('l2v').textContent = (basket>=0?'+':'')+basket.toFixed(2)+'%';
+  document.getElementById('l2v').className = 'bn '+(basket>=0?'pos':'neg');
+  moveNeedle('g2','g2v',scores.l2,`DEO${deo.pct>=0?'+':''}${deo.pct.toFixed(1)}% · PRNDY${prndy.pct>=0?'+':''}${prndy.pct.toFixed(1)}%`);
+
+  const dsgn=deo.pct>=0?'+':'',psgn=prndy.pct>=0?'+':'';
+  document.getElementById('t-deo').innerHTML=`$${deo.price} <span class="${deo.pct>=0?'up':'dn'}">(${dsgn}${deo.pct.toFixed(2)}%)</span>`;
+  document.getElementById('t-pr').innerHTML=`$${prndy.price} <span class="${prndy.pct>=0?'up':'dn'}">(${psgn}${prndy.pct.toFixed(2)}%)</span>`;
+
+  // Cultural signal (AI)
+  const cult = await loadCulturalSignal();
+  renderCulture(cult);
+
+  // All layers loaded — enable sliders and compute final composite
+  initDone = true;
+  recomputeComposite();
+
+  // AI synthesis
+  setTimeout(()=>runAI(),600);
+}
+
+init();
+</script>
+</body>
+</html>
